@@ -2119,6 +2119,269 @@
       "interval": "5m"
     },
     {
+      "datasource": {
+        "type": "loki",
+        "uid": "P8E80F9AEF21F6940"
+      },
+      "id": 75,
+      "type": "table",
+      "title": "API Errors",
+      "description": "Failed LLM requests (api_error events): HTTP status per model. Claude Code retries 5xx automatically, so one failed request can appear several times (Tentative max). Errors absorbed by an upstream gateway are not visible here.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 57
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "P8E80F9AEF21F6940"
+          },
+          "refId": "A",
+          "expr": "sum by (model, status) (count_over_time({job=\"claude-code\"} | json | attributes_event_name=\"api_error\" | attributes_session_id=~\"$session\" | label_format model=`{{ regexReplaceAll \".*/\" .attributes_model \"\" }}`, status=`{{ .attributes_status_code }}` [$__range]))",
+          "queryType": "instant"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "P8E80F9AEF21F6940"
+          },
+          "refId": "B",
+          "expr": "max_over_time({job=\"claude-code\"} | json | attributes_event_name=\"api_error\" | attributes_session_id=~\"$session\" | label_format model=`{{ regexReplaceAll \".*/\" .attributes_model \"\" }}`, status=`{{ .attributes_status_code }}` | unwrap attributes_attempt | __error__=\"\" [$__range]) by (model, status)",
+          "queryType": "instant"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "P8E80F9AEF21F6940"
+          },
+          "refId": "C",
+          "expr": "avg_over_time({job=\"claude-code\"} | json | attributes_event_name=\"api_error\" | attributes_session_id=~\"$session\" | label_format model=`{{ regexReplaceAll \".*/\" .attributes_model \"\" }}`, status=`{{ .attributes_status_code }}` | unwrap attributes_duration_ms | __error__=\"\" [$__range]) by (model, status)",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {}
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "model": 0,
+              "status": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4
+            },
+            "renameByName": {
+              "model": "Mod\u00e8le",
+              "status": "Code",
+              "Value #A": "Erreurs",
+              "Value #B": "Tentative max",
+              "Value #C": "Dur\u00e9e moy."
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Erreurs",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "Aucune erreur",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Erreurs"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dur\u00e9e moy."
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        }
+      }
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "P8E80F9AEF21F6940"
+      },
+      "description": "Failed LLM requests (api_error events): HTTP status per model. Claude Code retries 5xx automatically, so one failed request can appear several times (Tentative max). Errors absorbed by an upstream gateway are not visible here.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "errors / 5 min",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short",
+          "noValue": "Aucune erreur"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 57
+      },
+      "id": 76,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "title": "API Errors Over Time",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "P8E80F9AEF21F6940"
+          },
+          "refId": "A",
+          "queryType": "range",
+          "interval": "5m",
+          "legendFormat": "{{model}} \u00b7 {{status}}",
+          "expr": "sum by (model, status) (count_over_time({job=\"claude-code\"} | json | attributes_event_name=\"api_error\" | attributes_session_id=~\"$session\" | label_format model=`{{ regexReplaceAll \".*/\" .attributes_model \"\" }}`, status=`{{ .attributes_status_code }}` [$__interval]))"
+        }
+      ],
+      "interval": "5m"
+    },
+    {
       "type": "row",
       "id": 72,
       "title": "Outils & permissions",
@@ -2128,7 +2391,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 57
+        "y": 65
       }
     },
     {
@@ -2144,7 +2407,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 58
+        "y": 66
       },
       "targets": [
         {
@@ -2351,7 +2614,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 58
+        "y": 66
       },
       "targets": [
         {
@@ -2507,7 +2770,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 68
+        "y": 76
       }
     },
     {
@@ -2523,7 +2786,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 69
+        "y": 77
       },
       "targets": [
         {
@@ -2701,7 +2964,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 77
+        "y": 85
       },
       "targets": [
         {

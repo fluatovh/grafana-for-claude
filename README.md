@@ -88,6 +88,8 @@ The pre-configured dashboard (**Claude Code Metrics**) has a **Session** selecto
 - Request duration, p50 / p95 per model (log scale)
 - Output speed per model: `output_tokens / (duration - TTFT)`
 - Context size per main-thread request, per session (drops show auto-compact)
+- Request duration by model table: calls, average, p50, p95, tokens/s, plus tokens per call
+- **API Errors**: failed requests (`api_error` events) by model and HTTP status (502, 503, 429…), with max retry attempt and duration, and over time. Claude Code retries 5xx itself, so one failing request can show several attempts; errors absorbed by an upstream gateway are not visible
 
 ### Tools & Permissions (Loki)
 - Tool usage: calls, failures, success rate, average duration per tool
