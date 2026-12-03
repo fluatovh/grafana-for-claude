@@ -1,8 +1,16 @@
+# Cap container logs (Docker keeps them forever otherwise and fills /var)
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   # OpenTelemetry Collector - receives telemetry from Claude Code
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.120.0
     container_name: otel-collector
+    logging: *default-logging
     command: ["--config=/etc/otel-collector-config.yaml"]
     volumes:
       - ./config/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
@@ -19,6 +27,7 @@ services:
   prometheus:
     image: prom/prometheus:v2.50.1
     container_name: prometheus
+    logging: *default-logging
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
@@ -37,6 +46,7 @@ services:
   loki:
     image: grafana/loki:2.9.4
     container_name: loki
+    logging: *default-logging
     command: -config.file=/etc/loki/loki-config.yaml
     volumes:
       - ./config/loki-config.yaml:/etc/loki/loki-config.yaml:ro
@@ -51,6 +61,7 @@ services:
   grafana:
     image: grafana/grafana:10.3.3
     container_name: grafana
+    logging: *default-logging
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin
